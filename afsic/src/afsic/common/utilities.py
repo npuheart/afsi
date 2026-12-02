@@ -1,9 +1,8 @@
 from mpi4py import MPI
-import swanlab, time
+import time
 import numpy as np
 from datetime import datetime
 import os
-import requests
 import dolfinx.log
 
 class _Timer:
@@ -54,6 +53,7 @@ def swanlab_init(project_name, experiment_name, config, api_key="VBxEp1UBe2606KH
         return
     if (MPI.COMM_WORLD.rank == 0):
       try:
+        import swanlab
         swanlab.login(api_key=api_key, host=host, save=True)
         swanlab.init(
             project=project_name,
@@ -79,6 +79,7 @@ def swanlab_upload(current_time, data_log_1, **params):
     data_log.update(data_log_1)
     if _SWANLAB_ON and (MPI.COMM_WORLD.rank == 0):
         try:
+            import swanlab
             swanlab.log(
                 data_log, step = int(1+current_time/_timer.dt_minimum)
             )
@@ -118,6 +119,7 @@ def get_project_name(project_name):
     if not _SWANLAB_ON:
         return f"{project_name}-offline"
     try:
+        import requests
         response = requests.get(url, headers=headers, params=params, timeout=10)
     except Exception:
         return f"{project_name}-offline"

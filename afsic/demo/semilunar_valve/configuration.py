@@ -27,8 +27,11 @@ VALVE_SHIFT = _env("VALVE_SHIFT", 0.0)  # (env) cm: move each leaflet outwards, 
 
 # ---- fluid grid ------------------------------------------------------------------------------------
 H = _env("H", 0.2)                    # (env) fluid cell size; production 0.05 or finer
-NX = NY = int(round(2 * HALF_WIDTH / H))
-NZ = int(round((Z_OUT - Z_IN) / H))
+NX = _env("NX", int(round(2 * HALF_WIDTH / H)), int)
+NY = _env("NY", int(round(2 * HALF_WIDTH / H)), int)
+NZ = _env("NZ", int(round((Z_OUT - Z_IN) / H)), int)
+if min(NX, NY, NZ) < 1:
+    raise ValueError("NX, NY and NZ must be positive")
 VELOCITY_ORDER, PRESSURE_ORDER = 2, 1
 FORCE_ORDER = _env("FORCE_ORDER", 1, int)   # (env) Lagrange order of the solid force/position fields
 DELTA_IB = H / VELOCITY_ORDER                # spacing of the IB grid (the Q2 velocity nodes)
@@ -80,6 +83,14 @@ def q_inlet(t):
     return Q_MAX * np.sin(np.pi * t / T_SYS) if t < T_SYS else 0.0
 
 
+# Optional pressure drive matching the FDM inlet waveform (CGS).
+P_AMPLITUDE_MMHG = os.environ.get("P_AMPLITUDE_MMHG")
+P_AMPLITUDE_MMHG = None if P_AMPLITUDE_MMHG is None else float(P_AMPLITUDE_MMHG)
+
+def inlet_pressure(t):
+    return 1333.22 * P_AMPLITUDE_MMHG * (np.sin(2 * np.pi * t) if t < 0.75 else -1.0)
+
+
 # ---- paths -------------------------------------------------------------------------------------------
 LSDYNA_URL = "https://lsdyna.ansys.com/wp-content/uploads/2022/12/ICFD_example_heartvalve.zip"
 LSDYNA_DIR = os.environ.get("LSDYNA_DIR", os.path.join(_here, "data", "lsdyna"))
@@ -90,3 +101,14 @@ def output_path():
     p = os.environ.get("OUTPUT_PATH") or os.path.join(_here, "data", f"run_h{H:g}_dt{DT:g}")
     os.makedirs(p, exist_ok=True)
     return p + os.sep
+
+FIXED_BRINKMAN_WALL = _env("FIXED_BRINKMAN_WALL", 0, int)
+BRINKMAN_LEVEL = _env("BRINKMAN_LEVEL", 0.2)
+BRINKMAN_RATE = _env("BRINKMAN_RATE", 1.e3 / DT)
+
+IB_DIRECT_LOAD = _env("IB_DIRECT_LOAD", 0, int)
+
+INCREMENTAL_PRESSURE = _env("INCREMENTAL_PRESSURE", 0, int)
+
+CONVECTION_SCALE = _env("CONVECTION_SCALE", 1.0)
+SKEW_CONVECTION = _env("SKEW_CONVECTION", 0, int)

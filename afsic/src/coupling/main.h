@@ -1,4 +1,6 @@
 #pragma once
+#include <dolfinx/common/version.h>
+#include <optional>
 #include <dolfinx.h>
 #include <dolfinx/common/types.h>
 #include <dolfinx/fem/Constant.h>
@@ -112,7 +114,11 @@ struct IBMesh {
         // printf("mesh size : %ld, %ld\n", nx, ny);
         // printf("cell size : %f, %f\n", dx, dy);
 
+#if DOLFINX_VERSION_MAJOR > 0 || DOLFINX_VERSION_MINOR >= 11
+        auto part = mesh::create_cell_partitioner(mesh::GhostMode::shared_facet, std::nullopt);
+#else
         auto part = mesh::create_cell_partitioner(mesh::GhostMode::shared_facet);
+#endif
         mesh_ptr =
             std::make_shared<mesh::Mesh<U>>(mesh::create_rectangle<U>(MPI_COMM_WORLD, {{{x0, y0}, {x1, y1}}}, {nx, ny}, mesh::CellType::quadrilateral, part));
     }

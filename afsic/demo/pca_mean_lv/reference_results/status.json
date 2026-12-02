@@ -1,0 +1,8 @@
+{
+  "status": "running",
+  "completed_steps": 3780,
+  "physical_time_s": 0.189,
+  "requested_time_s": 1.0,
+  "complete": false,
+  "seconds_this_segment": 32361.986927968974
+}

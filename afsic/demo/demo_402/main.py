@@ -192,14 +192,22 @@ if IB_CONSISTENT and IB_DIRECT_LOAD:
 # 两个求解器的动量弱式现在使用同一符号约定（都含 -∫f·v 项），因此两种方法都直接
 # 存放物理 IB 力 b1 的原值，无需任何 force_scale 类符号补偿（已移除）。
 SOLVER = os.environ.get("SOLVER", config.get("nssolver", "chorin")).lower()
+# Grad-div coefficient gamma (dyne*s/cm^2). The paper (Section 4.3) uses gamma = 10 mu, i.e.
+# GRAD_DIV_RATIO=10; GRAD_DIV sets gamma directly and takes precedence. Default 0 = previous behaviour.
+if os.environ.get("GRAD_DIV"):
+    GRAD_DIV = float(os.environ["GRAD_DIV"])
+else:
+    GRAD_DIV = float(os.environ.get("GRAD_DIV_RATIO", "0")) * config["mu"]
+if MPI.COMM_WORLD.rank == 0:
+    print(f"grad-div gamma = {GRAD_DIV:g}")
 if SOLVER.startswith("ipcs"):
     ns_solver = IPCSSolver(V, Q, bcu, bcp, config["dt"], config["rho"], config["mu"],
-                           ib_body_force=not IB_DIRECT_LOAD)
+                           ib_body_force=not IB_DIRECT_LOAD, grad_div=GRAD_DIV)
     if MPI.COMM_WORLD.rank == 0:
         print("solver: IPCSSolver (incremental pressure correction)")
 else:
     ns_solver = ChorinSolver(V, Q, bcu, bcp, config["dt"], config["rho"], config["mu"],
-                             ib_body_force=not IB_DIRECT_LOAD)
+                             ib_body_force=not IB_DIRECT_LOAD, grad_div=GRAD_DIV)
     if MPI.COMM_WORLD.rank == 0:
         print("solver: ChorinSolver (projection / fractional step)")
 

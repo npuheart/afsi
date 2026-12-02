@@ -1,0 +1,30 @@
+{
+  "source_case": "/home/staff4/pm299b/afsi-pca-mean-20261104/runs/sphere_75d49d9_defaults_T10_20261104",
+  "model": "equations 43-44, isochoric neo-Hookean plus log-J volume stabilization",
+  "G": 0.1,
+  "kappa_stab": 100.0,
+  "N": 32,
+  "solid_h": 0.03,
+  "solver": "Chorin from 75d49d9",
+  "force_path": "original body-force coefficients",
+  "gamma": 0.0,
+  "initial_dt": 0.001,
+  "target_T": 10,
+  "quadrature_degree": 11,
+  "source_sha256": "c531ab690e8aaf5c527882862a833e2dcb79d57eff0fe01feeca577c312f5144",
+  "acceptance": "reach actual t=10, finite fields, positive degree-11 sampled J, all KSP reasons positive",
+  "dt": 0.001,
+  "mpi_ranks": 48,
+  "host": "euclid-34",
+  "restart": "same MPI size and mesh/DOF partition, full local arrays including ghosts",
+  "checkpoint_interval_steps": 100,
+  "checkpoint_retention": 2,
+  "start_time_s": 0,
+  "reason_for_fresh_start": "previous T5 run saved only reduced visualization fields",
+  "files_sha256": {
+    "run_eq44.py": "5877b87f847e8bda6ff6218b72e19867ff96e929ea486583e923f0a6535f2a3b",
+    "checkpoint.py": "dd57f3f27f3a6ec2fc1ab2a40bf8a67fdb120ab4f56817065acf8f9067b43514",
+    "ChorinSolver_75d49d9.py": "11498d06abdc5658dd9d7f556f2e3867f0790576729b651b27aeccc618fce614",
+    "launch.sh": "1ecabbdb5dc6e70676affab35bf1c88f728dcdbf073b38b13c5d14b0c8a12fcd"
+  }
+}

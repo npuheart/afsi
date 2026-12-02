@@ -1,0 +1,88 @@
+{
+  "case": "PCA mean LV, all 40 scores zero",
+  "units": "m, kg, s, Pa",
+  "parameters": {
+    "arrays": "/home/staff4/pma/afsi-pca-mean-20261104/runs/pca_mean_20261104/mesh/mean_arrays.npz",
+    "n": 32,
+    "dt": 5e-05,
+    "T": 1.0,
+    "box": 0.2,
+    "grad_div": 10.0,
+    "momentum_pc": "jacobi",
+    "correction_pc": "jacobi",
+    "solid_degree": 2,
+    "unloaded": false,
+    "homogeneous_lifting_skip": true,
+    "cache_static_momentum": true,
+    "verify_cached_matrix": true
+  },
+  "source_hashes": {
+    "IPCSSolver_paper.py": "ca405b51419e69ffb6cca81a481b2af0f2f6101b764211ee66bcf7cb335da968",
+    "bind_mpi_rank.py": "44afd854501fafa8c4b8efc0cdb18d0cd978afb21b51372455e0cd8efa452cf2",
+    "geometry_bridge.py": "b98d373ecebd81b67e2fca7fee41354db691a1c6f7acc3c0fb392c2bc2781bc4",
+    "reference/material.py": "70ef4f12f57a1d7b1b916ef319cb1970d7a25d43fe0e1debf9c85a10fa4b79a8",
+    "reference/model.py": "2dc4e5f048f41539ca8f88fcf89427de652d7d492043e2c53d1a6ab5e096476f",
+    "run_fsi.py": "587f757ae75af2d0011d9de173197285057ad79b10699e4131fff4d5fcf5f97b",
+    "run_pipeline.py": "8b6d4169f5662ff3af739aa7909c4184996c12713a9155baff44e0bd74a3b5a6"
+  },
+  "ranks": 56,
+  "dolfinx": "0.10.0",
+  "petsc": [
+    3,
+    25,
+    6
+  ],
+  "solid_nodes_P2": 87007,
+  "solid_cells": 59940,
+  "fluid_cells": 32768,
+  "fluid_velocity_scalar_nodes": 274625,
+  "fluid_pressure_nodes": 35937,
+  "mesh_translation_m": [
+    0.13652363036332218,
+    0.10121750237926405,
+    0.10013357567451803
+  ],
+  "geometry_checks": {
+    "source_vertices": 11779,
+    "source_tetrahedra": 59940,
+    "fiber_norm_range": [
+      0.9999999999999998,
+      1.0000000000000002
+    ],
+    "sheet_norm_range": [
+      0.9999999999999997,
+      1.0000000000000002
+    ],
+    "fiber_sheet_dot_max": 1.1354632512006191e-14
+  },
+  "boundary_areas_m2": {
+    "5": 0.001536903391771671,
+    "6": 0.00764083017989567,
+    "7": 0.011994055469097499
+  },
+  "wall_volume0_m3": 8.09605768177795e-05,
+  "cavity_surface_volume0_mL": 66.34777935983782,
+  "rho_kg_m3": 1000.0,
+  "mu_Pa_s": 0.004,
+  "material": {
+    "a": 224.487,
+    "b": 1.6215,
+    "a_f": 2426.7,
+    "b_f": 1.8268,
+    "a_s": 556.238,
+    "b_s": 0.7746,
+    "a_fs": 390.51599999999996,
+    "b_fs": 1.695,
+    "kappa": 1000000.0,
+    "eta": 100.0,
+    "k": 100.0
+  },
+  "epi_damping_Pa_s_per_m": 5000.0,
+  "base_penalty_Pa_per_m": 1000000.0,
+  "structural_time_update": "explicit; viscous stress uses previous material velocity",
+  "load_time": "t_n; updated state at t_n+dt",
+  "coupling": "Peskin four-point, direct assembled adjoint load",
+  "cavity_definition": "-int_endo ((position-reference_base_center).cofac(F)N)/3",
+  "requested_time_s": 1.0,
+  "requested_steps": 20000
+}

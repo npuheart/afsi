@@ -1,0 +1,8 @@
+{
+  "step": 10000,
+  "time_s": 10.0,
+  "J_min": 0.9185457625943115,
+  "J_max": 1.1370698159637853,
+  "first_nonpositive_J_time": null,
+  "elapsed_seconds": 8132.068346929002
+}

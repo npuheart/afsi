@@ -75,7 +75,11 @@ struct IBMesh3D {
         // printf("mesh size : %ld, %ld, %ld\n", nx, ny, nz);
         // printf("cell size : %f, %f, %f\n", dx, dy, dz);
 
+#if DOLFINX_VERSION_MAJOR > 0 || DOLFINX_VERSION_MINOR >= 11
+        auto part = mesh::create_cell_partitioner(mesh::GhostMode::shared_facet, std::nullopt);
+#else
         auto part = mesh::create_cell_partitioner(mesh::GhostMode::shared_facet);
+#endif
         mesh_ptr = std::make_shared<mesh::Mesh<U>>(
             mesh::create_box<U>(MPI_COMM_WORLD, {{{x0, y0, z0}, {x1, y1, z1}}}, {nx, ny, nz}, mesh::CellType::hexahedron, part));
     }

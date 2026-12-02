@@ -1,0 +1,86 @@
+{
+  "request": "PCA mean left ventricle in AFSI immersed fluid-structure interaction, including inflation, contraction and relaxation",
+  "host": "euclid-17.maths.gla.ac.uk",
+  "upstream_repository": "https://github.com/npuheart/afsi.git",
+  "upstream_main_commit": "99df0ffba795fa05043ba874ad00353dcb986466",
+  "paper_IPCS_adapter_source_commit": "25cbace942ef46a5662cbdbbb33918543b100539",
+  "geometry_source": "~/lv-gls-bdf2-ho-mean-base/surrogate_data.mean_base/_geometry/dalton_geom_mean",
+  "geometry": "mean center, all 40 PCA coefficients zero; 11779 vertices, 59940 tetrahedra",
+  "units": "SI, reference cm coordinates multiplied by 0.01",
+  "fixed_physics": "reference HO-PDF material, kappa=1e6 Pa, eta=100 Pa s, prescribed one-second pressure/active waveforms, epicardial damping 5000 Pa s/m, basal axial/circumferential penalty 1e6 Pa/m, radial freedom",
+  "fluid": "rho=1000 kg/m3, mu=0.004 Pa s; Q2/Q1 IPCS; 0.2 m no-slip cube, corner pressure gauge",
+  "numerics": "P2 solid, N=32 fluid, dt=5e-5 s, grad-div=10 Pa s, direct adjoint load, explicit structural update",
+  "MPI_candidates": [
+    4,
+    8,
+    16,
+    28,
+    56,
+    112
+  ],
+  "MPI_selection": "minimum measured steady-step elapsed time among admissible equal-configuration pilots; confirm numerical agreement",
+  "requested_final_time_s": 1.0,
+  "status": "full_cycle_running",
+  "acceptance": [
+    "actual final state time=1 s",
+    "finite diagnostics",
+    "positive structural J",
+    "converged linear solves",
+    "source/geometry provenance recorded"
+  ],
+  "validation_limit": "completion and admissibility are separate from independent benchmark and mesh/time convergence",
+  "checklist": {
+    "boundary_feedback": "not applicable to closed no-slip cube with structural follower pressure",
+    "modified_stress": "partial: reference HO-PDF has isochoric I1 and raw anisotropic invariants, volumetric penalty retained",
+    "CBS43": "no: active AFSI coupling uses Peskin four-point kernel, consistent with prior AFSI case",
+    "hybrid_rigid_support": "not applicable: LV basal penalty attachment; no valve rigid-body supports"
+  },
+  "runtime": {
+    "python": "3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 16:50:00) [GCC 14.3.0]",
+    "executable": "/home/staff4/pma/miniconda3/envs/afsi-pca-mean-20261104/bin/python",
+    "dolfinx": "0.10.0",
+    "basix": "0.10.0",
+    "ufl": "2025.2.1",
+    "mpi4py": "4.1.2",
+    "petsc4py": "3.25.6",
+    "afsic": "/home/staff4/pma/afsi-pca-mean-20261104/afsic/src/afsic/__init__.py",
+    "extension": "/home/staff4/pma/miniconda3/envs/afsi-pca-mean-20261104/lib/python3.12/site-packages/afsic/afsic_ext.abi3.so",
+    "extension_sha256": "f5a9dc21f25796a33810c5710d13671bf0e9dc20a5b54aacb8c2f1962af8b310"
+  },
+  "mesh_arrays_sha256": "35edde1bd5a4435de80af7d512403070d440380988b75ded62ecb1bcd4c5bc30",
+  "physical_cores": 56,
+  "logical_threads": 112,
+  "implementation_checks": {
+    "operator_relative_error": 4.7560931821106034e-15,
+    "solution_comparison": {
+      "solid_velocity": 2.1293004509547685e-09,
+      "fluid_velocity": 3.9521877707272794e-08,
+      "pressure": 2.5093486166625296e-09
+    }
+  },
+  "selected_MPI": {
+    "ranks": 56,
+    "median_step_seconds": 9.761131463514175,
+    "mean_step_seconds": 9.716027818256407,
+    "end_time_s": 0.00030000000000000003,
+    "cavity_mL": 66.34779550053587,
+    "wall_drift_pct": -1.367546806907427e-05,
+    "J_min": 0.9999994175982989,
+    "J_max": 1.00000046467232,
+    "steady_step_samples": [
+      9.785808515036479,
+      9.54196523601422,
+      9.616956544981804,
+      9.459929744014516,
+      9.545803165005054,
+      9.83658717002254,
+      9.842589113977738,
+      9.736454411991872,
+      9.68921068601776,
+      9.89537455298705,
+      9.810553712013643,
+      9.831100967014208
+    ]
+  },
+  "production_directory": "/home/staff4/pma/afsi-pca-mean-20261104/runs/pca_mean_20261104/full_cycle"
+}

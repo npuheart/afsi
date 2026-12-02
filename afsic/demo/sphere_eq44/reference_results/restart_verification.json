@@ -1,0 +1,16 @@
+{
+  "continuous_steps": 20,
+  "restart_step": 10,
+  "mpi_ranks": 48,
+  "all_fields_bitwise_equal": false,
+  "max_abs_differences": {
+    "u_n": 9.948764495603182e-15,
+    "u": 9.948764495603182e-15,
+    "p_n": 1.4277468096679513e-13,
+    "p": 1.4277468096679513e-13,
+    "fluid_force": 9.172784656407557e-12,
+    "solid_coords": 1.1102230246251565e-16,
+    "solid_force": 5.855411577077992e-16,
+    "solid_velocity": 3.326965845830074e-15
+  }
+}

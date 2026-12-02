@@ -1,0 +1,19 @@
+{
+  "status": "stopped_by_user",
+  "remaining_solver_processes": [],
+  "last_diagnostic": {
+    "status": "running",
+    "completed_steps": 3780,
+    "physical_time_s": 0.189,
+    "requested_time_s": 1.0,
+    "complete": false,
+    "seconds_this_segment": 32361.986927968974
+  },
+  "latest_checkpoint": {
+    "step": 3600,
+    "time_s": 0.18000000000000002,
+    "signature": "{\"mesh_sha256\": \"35edde1bd5a4435de80af7d512403070d440380988b75ded62ecb1bcd4c5bc30\", \"parameters\": {\"T\": 1.0, \"arrays\": \"/home/staff4/pma/afsi-pca-mean-20261104/runs/pca_mean_20261104/mesh/mean_arrays.npz\", \"box\": 0.2, \"cache_static_momentum\": true, \"correction_pc\": \"jacobi\", \"dt\": 5e-05, \"grad_div\": 10.0, \"homogeneous_lifting_skip\": true, \"momentum_pc\": \"jacobi\", \"n\": 32, \"solid_degree\": 2, \"unloaded\": false, \"verify_cached_matrix\": true}, \"source\": {\"IPCSSolver_paper.py\": \"ca405b51419e69ffb6cca81a481b2af0f2f6101b764211ee66bcf7cb335da968\", \"bind_mpi_rank.py\": \"44afd854501fafa8c4b8efc0cdb18d0cd978afb21b51372455e0cd8efa452cf2\", \"geometry_bridge.py\": \"b98d373ecebd81b67e2fca7fee41354db691a1c6f7acc3c0fb392c2bc2781bc4\", \"reference/material.py\": \"70ef4f12f57a1d7b1b916ef319cb1970d7a25d43fe0e1debf9c85a10fa4b79a8\", \"reference/model.py\": \"2dc4e5f048f41539ca8f88fcf89427de652d7d492043e2c53d1a6ab5e096476f\", \"run_fsi.py\": \"587f757ae75af2d0011d9de173197285057ad79b10699e4131fff4d5fcf5f97b\", \"run_pipeline.py\": \"8b6d4169f5662ff3af739aa7909c4184996c12713a9155baff44e0bd74a3b5a6\"}}",
+    "ranks": 56,
+    "folder": "checkpoint_0003600"
+  }
+}
