@@ -32,6 +32,7 @@ TL         load ramp time [s]                                      [20.0]
 TF         final time [s]                                          [50.0]
 DT_FACTOR  dt = DT_FACTOR * dx                                     [0.001]
 BETA_MULT  multiplier on the clamp penalty of the paper            [1.0]
+IB_DIRECT_LOAD 1 = dual spreading (paper), 0 = weak body force   [1]
 OUT_EVERY  CSV/metric stride in steps                              [50]
 XDMF       1 = also write velocity/pressure/solid XDMF             [0]
 TAG        label for the output files                              [default]
@@ -70,6 +71,7 @@ TL = float(os.environ.get("TL", "20.0"))
 TF = float(os.environ.get("TF", "50.0"))
 DT_FACTOR = float(os.environ.get("DT_FACTOR", "0.001"))
 BETA_MULT = float(os.environ.get("BETA_MULT", "1.0"))
+IB_DIRECT_LOAD = os.environ.get("IB_DIRECT_LOAD", "1").lower() not in ("0", "", "false", "no")
 MODEL = os.environ.get("MODEL", "standard")  # 'standard' (validated) or 'flory'
 OUT_EVERY = int(os.environ.get("OUT_EVERY", "50"))
 WRITE_XDMF = bool(int(os.environ.get("XDMF", "0")))
@@ -111,7 +113,8 @@ os.makedirs(outdir, exist_ok=True)
 
 if rank == 0:
     print(f"[demo_441] M={M} MR={MR} MFAC={MFAC} N={N} h={h:.4g} "
-          f"dt={DT:.4g} steps={STEPS} TL={TL} TF={TF} beta={BETA:.4g}")
+          f"dt={DT:.4g} steps={STEPS} TL={TL} TF={TF} beta={BETA:.4g} "
+          f"IB_DIRECT_LOAD={int(IB_DIRECT_LOAD)}")
 
 # ---------------------------------------------------------------------------
 # Fluid mesh, spaces and boundary conditions (u = 0 on all walls)
@@ -145,7 +148,15 @@ point = dolfinx.mesh.locate_entities_boundary(
 bcp = [dirichletbc(PETSc.ScalarType(0.0),
                    locate_dofs_topological(Q, 0, point), Q)]
 
-ns_solver = ChorinSolver(V, Q, bcu, bcp, DT, RHO_F, MU_F)
+# IB_DIRECT_LOAD=1 (default, paper Section 3): dual spreading -- the spread nodal force times the
+# coupling-lattice cell area |dx| = (h/2)^2 is added directly to the momentum right-hand side, the exact
+# adjoint of the interpolation.  IB_DIRECT_LOAD=0: the force is spread into f and integrated as a weak
+# body force (the code's original path, which does not reproduce the paper table).
+ns_solver = ChorinSolver(V, Q, bcu, bcp, DT, RHO_F, MU_F, ib_body_force=not IB_DIRECT_LOAD)
+if IB_DIRECT_LOAD:
+    _Vh = (Lx / (2 * N)) * (Ly / (2 * N))
+    _b_direct = create_vector(V)
+    ns_solver.ib_load = _b_direct
 
 # ---------------------------------------------------------------------------
 # Solid mesh: structured quads over the trapezoid, DOLFINx vertex ordering
@@ -333,6 +344,9 @@ for step in range(STEPS + 1):
         ib_interpolation.solid_to_fluid(ns_solver.f._cpp_object,
                                         solid_force._cpp_object)
         ns_solver.f.x.scatter_forward()
+        if IB_DIRECT_LOAD:
+            ns_solver.f.x.petsc_vec.copy(result=_b_direct)
+            _b_direct.scale(_Vh)
 
     if step % OUT_EVERY == 0 or step == STEPS:
         row = metrics(step, t)

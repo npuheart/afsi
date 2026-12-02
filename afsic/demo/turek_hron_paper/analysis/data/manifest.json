@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "name": "grid252",
+      "nx": 252,
+      "dt": 5e-05,
+      "hmax": 0.4880952380952381
+    },
+    {
+      "name": "grid504",
+      "nx": 504,
+      "dt": 2.5e-05,
+      "hmax": 0.24404761904761904
+    },
+    {
+      "name": "grid1008",
+      "nx": 1008,
+      "dt": 1.25e-05,
+      "hmax": 0.12202380952380952
+    },
+    {
+      "name": "grid504_sparse_solid",
+      "nx": 504,
+      "dt": 2.5e-05,
+      "hmax": 0.4880952380952381
+    },
+    {
+      "name": "grid504_half_dt",
+      "nx": 504,
+      "dt": 1.25e-05,
+      "hmax": 0.24404761904761904,
+      "kappa_hat": 0.25,
+      "physical_tether": "fixed relative to grid504"
+    }
+  ],
+  "T": 10.0,
+  "gamma": 100.0,
+  "ramp": 0.0,
+  "kappa_hat": 1.0,
+  "MPI": 8,
+  "OMP": 1,
+  "cpu_slots": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "stages": [
+    0.01,
+    1.0,
+    10.0
+  ],
+  "note": "Modified demo402; joint fluid/solid/time refinement plus marker-density and time-step controls; no canonical FSI2 claim"
+}

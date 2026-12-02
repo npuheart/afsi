@@ -1,0 +1,17 @@
+{
+  "cases": [
+    "grid252",
+    "grid504"
+  ],
+  "late_window_s": [
+    6.5,
+    10.0
+  ],
+  "peak_prominence_fraction": 0.1,
+  "minimum_peak_distance_s": 0.08,
+  "vorticity_color_quantile": 0.995,
+  "amplitude_stationarity_warning_fraction": 0.05,
+  "frequency_stationarity_warning_fraction": 0.05,
+  "field_time_s": 10.0,
+  "period_CV_warning_threshold": 0.05
+}

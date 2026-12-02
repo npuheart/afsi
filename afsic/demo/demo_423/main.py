@@ -42,6 +42,7 @@ from ufl import (Measure, TestFunction, SpatialCoordinate,
                  as_vector, conditional, And, Or, lt, gt, dot, dx, inner,
                  grad, sqrt, pi)
 from ufl import det as ufl_det
+from ufl import ln as ufl_ln
 
 from afsic import ChorinSolver, IPCSSolver, TimeManager, IBMesh, IBInterpolation
 from materials import CircumferentialMaterial
@@ -305,6 +306,18 @@ e_v_H1 = assemble_scalar(
 e_p_L2 = assemble_scalar(
     form((p_shift - p_exact_shift) ** 2 * dx_fluid)) ** 0.5
 
+# Error against the analytical expression itself (not its Q1 interpolant): tensor-product Gauss
+# quadrature with 32 points per coordinate on each fluid cell (degree 63).  This is the e_p of the
+# paper tables; e_p_L2 above compares nodal values only and is smaller.
+_xq = SpatialCoordinate(mesh)
+_rq = sqrt((_xq[0] - 0.5) ** 2 + (_xq[1] - 0.5) ** 2)
+_Cq = -np.pi * config["mu_s"] / (2.0 * config["Lx"] * config["Ly"]) * ((R + w) ** 2 - R ** 2)
+_p_ex_ufl = conditional(lt(_rq, R), config["mu_s"] * np.log(1.0 + w / R) + _Cq,
+                        conditional(lt(_rq, R + w), config["mu_s"] * ufl_ln((R + w) / _rq) + _Cq, _Cq))
+_dxq = Measure("dx", domain=mesh, metadata={"quadrature_degree": int(os.environ.get("EP_QUAD_DEGREE", "63"))})
+e_p_L2_quad = MPI.COMM_WORLD.allreduce(
+    assemble_scalar(form((p_shift - _p_ex_ufl) ** 2 * _dxq)), op=MPI.SUM) ** 0.5
+
 # ---------------------------------------------------------------------------
 # Output error fields (final time)
 # ---------------------------------------------------------------------------
@@ -373,6 +386,7 @@ if MPI.COMM_WORLD.rank == 0:
     print(f"e_v_L2 = {e_v_L2:.6e}")
     print(f"e_v_H1 = {e_v_H1:.6e}")
     print(f"e_p_L2 = {e_p_L2:.6e}")
+    print(f"e_p_L2_quad = {e_p_L2_quad:.6e}")
     print(f"max|v| = {np.max(np.abs(ns_solver.u_.x.array)):.6e}")
     print(f"p range (zero mean): {p_shift.x.array.min():.6e}, "
           f"{p_shift.x.array.max():.6e}")

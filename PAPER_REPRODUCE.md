@@ -31,7 +31,7 @@ The exact package list used for the reruns is `paper-environment-explicit.txt`
 |---|---|---|---|
 | 4.1 | Static annular solid (pre-stressed) | `afsic/demo/demo_423` | IPCS and Chorin |
 | 4.2 | Lid-driven cavity with a disk | `afsic/demo/demo_336` | IPCS and Chorin |
-| 4.3 | Modified Turek–Hron FSI2 | `afsic/demo/demo_402` | IPCS, gamma = 10 mu |
+| 4.3 | Modified Turek–Hron FSI2 | `afsic/demo/turek_hron_paper` | IPCS, gamma = 10 mu |
 | 4.4 | Cook's membrane | `afsic/demo/demo_441` | Chorin |
 | 4.5 | Idealized 2D valve | `afsic/demo/demo_340` | IPCS and Chorin |
 | 4.6 | PCA-mean left ventricle | `afsic/demo/pca_mean_lv` | IPCS (paper form, `code/IPCSSolver_paper.py`) |
@@ -50,28 +50,37 @@ NP=8 bash run_paper.sh disk        # Section 4.2 (64x64, T=10, gamma = 0 and 1)
 NP=8 bash run_paper.sh valve       # Section 4.5 (128x32, dt = 1/16000, T = 3 s, dual vs dof-to-dof)
 ```
 
-Results go to `paper_runs/results/`. See `paper_runs/README.md` for every case.
+Results go to `paper_runs/results/`. See `paper_runs/README.md` for every case. The annulus
+pressure error of the paper tables is `e_p_L2_quad` (analytic pressure, 32x32 Gauss points per cell);
+`e_p_L2` compares nodal values only and is smaller.
 
 ### 4.3 — Turek–Hron
 
-Two resolutions, IPCS, gamma = 10 mu, T = 10 s (paper Table "Turek–Hron discretizations"):
+The paper results were computed with the runner archived in the paper repository
+(`docs/turek_code/run_turek.py`, sha256 `f5bcc3d0…`, the hash recorded in both run manifests), not with
+`demo_402`. It is copied unchanged into `afsic/demo/turek_hron_paper/`. IPCS, gamma = 100 (= 10 mu),
+dual transfer, T = 10 s, no ramp; the paper runs used 8 MPI ranks.
 
 ```bash
-cd afsic/demo/demo_402
-MESH_SIZE=0.4881 python generate_mesh.py
-SOLVER=ipcs GRAD_DIV_RATIO=10 NX=252 NY=42 DT=5e-5   T=10 mpiexec -n 16 python main.py
-MESH_SIZE=0.2440 python generate_mesh.py
-SOLVER=ipcs GRAD_DIV_RATIO=10 NX=504 NY=84 DT=2.5e-5 T=10 mpiexec -n 32 python main.py
+cd afsic/demo/turek_hron_paper
+NP=8 bash run_paper.sh grid252          # 252 x 42, dt = 5e-5   -> results/grid252
+NP=8 bash run_paper.sh grid504          # 504 x 84, dt = 2.5e-5 -> results/grid504
 ```
+
+`analysis/analyze.py` is the script that wrote `benchmarks/turek-results-generated.tex` and
+`figures/turek/{histories,vorticity}.pdf`; it expects the paper-repository layout (see its header).
 
 ### 4.4 — Cook's membrane
 
-`(M, N) = (8, 13)` and `(16, 25)`; `dt = 1e-3 (13/N)` s; load ramp 20 s, final time 50 s:
+`(M, N) = (8, 13)` and `(16, 25)`; `dt = 1e-3 (13/N)` s; load ramp 20 s, final time 50 s; clamp penalty
+beta = 1250 dyn/cm^3 (`BETA_MULT=10` times `0.125 h/dt`). Dual spreading is the default
+(`IB_DIRECT_LOAD=1`); the earlier weak-body-force path (`IB_DIRECT_LOAD=0`) does not give the table.
 
 ```bash
 cd afsic/demo/demo_441
-M=8  BETA_MULT=10 python main.py
-M=16 BETA_MULT=10 python main.py
+M=8  BETA_MULT=10 python main.py                       # d_y = 0.784013
+M=16 BETA_MULT=10 python main.py                       # d_y = 0.787465
+M=8  BETA_MULT=5 DT_FACTOR=0.0005 python main.py       # dt = 5e-4 at fixed beta: d_y = 0.783991
 ```
 
 ### 4.6 — PCA-mean left ventricle

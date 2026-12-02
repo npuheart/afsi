@@ -39,6 +39,7 @@ DEMO_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Error measures printed by main.py, in reporting order.
 METRICS = [
+    ("e_p_L2_quad", "pressure L2 vs analytic, 32x32 Gauss (paper e_p)"),
     ("e_p_L2", "pressure L2 (whole domain)"),
     ("e_p inner(r<R-2h)", "pressure L2, inner disk r<R-2h"),
     ("e_p inner4(r<R-4h)", "pressure L2, inner disk r<R-4h"),
