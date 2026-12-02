@@ -13,8 +13,14 @@ branch:
 ```bash
 conda activate afsi-dolfinx                  # any env with fenics-dolfinx=0.10, cmake, a C++ compiler, nanobind, scikit-build-core
 python -m pip install --no-build-isolation -v ./afsic
+python -m pip install meshio h5py            # only needed to regenerate the aortic-valve meshes
 export AFSI_OFFLINE=1                        # no swanlab / network calls
+python -c "import afsic; print(afsic.__file__)"   # must point into this checkout
 ```
+
+If the environment already has an editable `afsic` from another checkout, its import hook takes
+precedence over `PYTHONPATH`; uninstall it first (`pip uninstall afsic`), otherwise the demos run the
+other checkout's solvers.
 
 The exact package list used for the reruns is `paper-environment-explicit.txt`
 (`conda create -n afsi-paper --file paper-environment-explicit.txt`).
