@@ -75,15 +75,16 @@ def annulus(runs, out):
     sc = ax[0].tripcolor(x[:, 0], x[:, 1], err, cmap="magma", shading="gouraud")
     ax[0].set_aspect("equal")
     ax[0].grid(False)
-    ax[0].set_xlabel("$x$")
-    ax[0].set_ylabel("$y$")
-    fig.colorbar(sc, ax=ax[0], label="Nodal pressure error")
+    ax[0].axhline(0.5, color="w", ls="--", lw=1.0)              # sampling line of the right panel
+    ax[0].set_xlabel("$x$ (m)")
+    ax[0].set_ylabel("$y$ (m)")
+    fig.colorbar(sc, ax=ax[0], label="Nodal pressure error (Pa)")
     line = np.isclose(x[:, 1], 0.5)
     order = np.argsort(x[line, 0])
     ax[1].plot(x[line, 0][order], p[line][order], label="IPCS")
     ax[1].plot(x[line, 0][order], pe[line][order], "k--", label="Analytical")
-    ax[1].set_xlabel(r"$x$ at $y=0.5$")
-    ax[1].set_ylabel("Pressure")
+    ax[1].set_xlabel(r"$x$ (m) at $y=0.5$ m")
+    ax[1].set_ylabel("Pressure (Pa)")
     ax[1].legend()
     fig.tight_layout()
     fig.savefig(f"{out}/annulus_verified_field.png", dpi=200)
@@ -93,27 +94,28 @@ def annulus(runs, out):
 # --------------------------------------------------------------------------- disk (4.2)
 def disk(runs, out):
     R = os.path.join(runs, "paper_runs/results")
-    cases = [("chorin", "0", r"CHORIN, $\gamma=0$"), ("chorin", "1.0", r"CHORIN, $\gamma=1$"),
-             ("ipcs", "0", r"IPCS, $\gamma=0$"), ("ipcs", "1.0", r"IPCS, $\gamma=1$")]
+    # one colour per fluid solver; dashed gamma=0, solid gamma=1
+    cases = [("chorin", "0", r"Chorin, $\gamma=0$", "C0", "--"), ("chorin", "1.0", r"Chorin, $\gamma=1$", "C0", "-"),
+             ("ipcs", "0", r"IPCS, $\gamma=0$", "C3", "--"), ("ipcs", "1.0", r"IPCS, $\gamma=1$", "C3", "-")]
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.9))
-    for s, g, lab in cases:
+    for s, g, lab, col, ls in cases:
         f = glob.glob(f"{R}/disk_{s}_direct1_g{g}/disk_history_*.csv")[0]
         d = np.genfromtxt(f, delimiter=",", names=True)
         t = np.concatenate([[0.0], d["t"]])
         area = np.concatenate([[0.0], 100 * (d["area_ratio"] - 1)])
         cx = np.concatenate([[0.6], d["cx"]])
         cy = np.concatenate([[0.5], d["cy"]])
-        ax[0].plot(t, area, label=lab)
-        line, = ax[1].plot(cx, cy, label=lab)
-        ax[1].plot(cx[-1], cy[-1], "o", color=line.get_color())
+        ax[0].plot(t, area, ls, color=col, label=lab)
+        ax[1].plot(cx, cy, ls, color=col, label=lab)
+        ax[1].plot(cx[-1], cy[-1], "o", color=col, mfc="w" if ls == "--" else col)
     ax[0].axhline(0, color="k", ls="--", lw=0.8)
     ax[0].set_xlabel("Time")
     ax[0].set_ylabel("Area change (%)")
     ax[0].legend()
-    ax[1].plot(0.6, 0.5, "kx", ms=8, label="Initial mean position")
+    mk, = ax[1].plot(0.6, 0.5, "kx", ms=8)
     ax[1].set_xlabel("Mean material $x$")
     ax[1].set_ylabel("Mean material $y$")
-    ax[1].legend()
+    ax[1].legend([mk], ["Initial mean position"], loc="center", bbox_to_anchor=(0.64, 0.5))
     fig.tight_layout()
     fig.savefig(f"{out}/disk_verified_area_trajectory.png", dpi=200)
     plt.close(fig)
@@ -122,18 +124,23 @@ def disk(runs, out):
 # --------------------------------------------------------------------------- Cook (4.4)
 def cook(runs, out):
     R = os.path.join(runs, "cook")
-    cases = [("M8", "M=8, N=13", "-"), ("M16", "M=16, N=25", "-"), ("M8_halfdt", "M=8, N=13 (half dt)", "--")]
+    # colour = mesh / time step; solid = Chorin (cook/), dashed = IPCS (cook_ipcs/, if present)
+    cases = [("M8", "M=8, N=13", "C0"), ("M16", "M=16, N=25", "C3"), ("M8_halfdt", r"M=8, N=13, $\Delta t/2$", "C2")]
+    solvers = [("Chorin", R, "-")]
+    if os.path.isdir(os.path.join(runs, "cook_ipcs")):
+        solvers.append(("IPCS", os.path.join(runs, "cook_ipcs"), "--"))
     panels = [("corner_dY", "Upper-right corner displacement (cm)"), ("area_change_pct", "Area change (%)"),
               ("clamp_max_disp", "Maximum clamp displacement (cm)"), ("uL2", r"$L^2$ fluid velocity norm")]
     fig, ax = plt.subplots(2, 2, figsize=(9, 6))
     for (key, title), a in zip(panels, ax.flat):
-        for tag, lab, ls in cases:
-            d = np.genfromtxt(f"{R}/metrics_{tag}.csv", delimiter=",", names=True)
-            a.plot(d["t"], d[key], ls, lw=1.1, label=lab)
+        for sname, sdir, ls in solvers:
+            for tag, lab, col in cases:
+                d = np.genfromtxt(f"{sdir}/metrics_{tag}.csv", delimiter=",", names=True)
+                a.plot(d["t"], d[key], ls, color=col, lw=1.1, label=f"{sname}, {lab}")
         a.axvline(20, color="0.4", ls=":", lw=0.8)
         a.set_title(title, fontsize=10)
         a.set_xlabel("Time (s)")
-        a.legend(fontsize=8)
+    ax[0, 0].legend(fontsize=7, ncol=1)
     fig.tight_layout()
     fig.savefig(f"{out}/cook_verified_history.png", dpi=200)
     plt.close(fig)
@@ -286,6 +293,54 @@ def sphere(runs, out):
     plt.close(fig)
 
 
+def sphere_points(runs, out):
+    """Trajectories of material points (centre node and surface nodes) of the sphere, from the P1
+    positions saved every 0.05 s in sphere/solid_force.h5 (replaces the mean-position figure)."""
+    import h5py
+    g = h5py.File(os.path.join(runs, "sphere/solid_force.h5"))["Function/solid_coords_io"]
+    ks = sorted(g.keys(), key=lambda k: float(k.replace("_", ".")))
+    t = np.array([float(k.replace("_", ".")) for k in ks])
+    X = np.array([g[k][()] for k in ks])
+    pts = {"centre": [0.6, 0.5, 0.5], "top": [0.6, 0.7, 0.5], "right": [0.8, 0.5, 0.5], "front": [0.6, 0.5, 0.7]}
+    idx = {k: int(np.argmin(np.linalg.norm(X[0] - np.array(v), axis=1))) for k, v in pts.items()}
+    sty = {"centre": ("k", "-"), "top": ("tab:orange", "--"), "right": ("teal", "--"), "front": ("slategray", ":")}
+    lab = {"centre": "centre", "top": "surface point $(0.6,0.7,0.5)$", "right": "surface point $(0.8,0.5,0.5)$",
+           "front": "surface point $(0.6,0.5,0.7)$"}
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.0))
+    for k in ("centre", "top", "right"):
+        c, ls = sty[k]
+        ax[0].plot(X[:, idx[k], 0], X[:, idx[k], 1], ls, color=c, lw=1.2, label=lab[k])
+        for tt, m in ((0.0, "o"), (2.0, "s"), (5.0, "^"), (10.0, "D")):
+            i = int(np.argmin(np.abs(t - tt)))
+            ax[0].plot(X[i, idx[k], 0], X[i, idx[k], 1], m, color=c, ms=4.5, mfc="w" if k != "centre" else c)
+    for tt, m in ((0.0, "o"), (2.0, "s"), (5.0, "^"), (10.0, "D")):
+        ax[0].plot([], [], m, color="0.3", ms=4.5, label=f"$t={tt:g}$")
+    ax[0].set_xlim(0.0, 1.0); ax[0].set_ylim(0.12, 1.0); ax[0].set_aspect("equal")
+    ax[0].set_title("(a) Trajectories in the $(x_1,x_2)$ plane")
+    ax[0].set_xlabel("$x_1$"); ax[0].set_ylabel("$x_2$")
+    ax[0].legend(fontsize=7, ncol=2, loc="lower center")
+    i = idx["centre"]
+    for j, c in zip(range(3), ("tab:orange", "teal", "slategray")):
+        ax[1].plot(t, X[:, i, j], color=c, label=r"$x_%d$ of centre" % (j + 1))
+    ax[1].plot(t, X[:, idx["front"], 2] - 0.2, ":", color="slategray", label=r"$x_3-0.2$ of surface point $(0.6,0.5,0.7)$")
+    ax[1].set_ylim(0.15, 1.0)
+    ax[1].set_title("(b) Centre position components")
+    ax[1].set_xlabel("Time"); ax[1].set_ylabel("Position")
+    ax[1].legend(fontsize=7, ncol=2, loc="lower center")
+    fig.tight_layout()
+    fig.savefig(f"{out}/sphere_transport.png", dpi=200)
+    plt.close(fig)
+    c = X[:, i]
+    k = int(np.argmax(c[:, 1]))
+    print("ref nodes", {n: X[0, j].round(4).tolist() for n, j in idx.items()})
+    print("centre: max x2 %.4f at t=%.3f; final (%.4f, %.4f, %.4f); max |x3-0.5| %.2e" % (
+        c[k, 1], t[k], *c[-1], np.abs(c[:, 2] - 0.5).max()))
+    for n in ("top", "right", "front"):
+        print(n, "final", X[-1, idx[n]].round(4), "dist to centre: t0 %.4f final %.4f min %.4f max %.4f" % (
+            *[np.linalg.norm(X[q, idx[n]] - X[q, i]) for q in (0, -1)],
+            np.linalg.norm(X[:, idx[n]] - c, axis=1).min(), np.linalg.norm(X[:, idx[n]] - c, axis=1).max()))
+
+
 def side_by_side(paper_dir, out, names):
     """paper figure (left) | rerun figure (right), for visual comparison."""
     import matplotlib.image as mpimg
@@ -310,7 +365,7 @@ if __name__ == "__main__":
     ap.add_argument("--runs", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--paper-figures", help="manuscript figures/ directory, for side-by-side PNGs")
-    ap.add_argument("what", nargs="*", default=["annulus", "disk", "cook", "valve", "sphere"])
+    ap.add_argument("what", nargs="*", default=["annulus", "disk", "cook", "valve", "sphere", "sphere_points"])
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     for w in a.what:

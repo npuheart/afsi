@@ -56,7 +56,7 @@ from dolfinx.fem.petsc import create_vector, assemble_vector
 from ufl import (Measure, TestFunction, SpatialCoordinate, FacetNormal,
                  as_vector, dot, dx, inner, grad, det)
 
-from afsic import ChorinSolver, TimeManager, IBMesh, IBInterpolation
+from afsic import ChorinSolver, IPCSSolver, TimeManager, IBMesh, IBInterpolation
 from materials import NeoHookean
 
 comm = MPI.COMM_WORLD
@@ -114,7 +114,7 @@ os.makedirs(outdir, exist_ok=True)
 if rank == 0:
     print(f"[demo_441] M={M} MR={MR} MFAC={MFAC} N={N} h={h:.4g} "
           f"dt={DT:.4g} steps={STEPS} TL={TL} TF={TF} beta={BETA:.4g} "
-          f"IB_DIRECT_LOAD={int(IB_DIRECT_LOAD)}")
+          f"IB_DIRECT_LOAD={int(IB_DIRECT_LOAD)}, SOLVER={os.environ.get('SOLVER', 'chorin')}")
 
 # ---------------------------------------------------------------------------
 # Fluid mesh, spaces and boundary conditions (u = 0 on all walls)
@@ -152,7 +152,9 @@ bcp = [dirichletbc(PETSc.ScalarType(0.0),
 # coupling-lattice cell area |dx| = (h/2)^2 is added directly to the momentum right-hand side, the exact
 # adjoint of the interpolation.  IB_DIRECT_LOAD=0: the force is spread into f and integrated as a weak
 # body force (the code's original path, which does not reproduce the paper table).
-ns_solver = ChorinSolver(V, Q, bcu, bcp, DT, RHO_F, MU_F, ib_body_force=not IB_DIRECT_LOAD)
+SOLVER = os.environ.get("SOLVER", "chorin").lower()   # chorin (paper table) | ipcs
+_Solver = IPCSSolver if SOLVER.startswith("ipcs") else ChorinSolver
+ns_solver = _Solver(V, Q, bcu, bcp, DT, RHO_F, MU_F, ib_body_force=not IB_DIRECT_LOAD)
 if IB_DIRECT_LOAD:
     _Vh = (Lx / (2 * N)) * (Ly / (2 * N))
     _b_direct = create_vector(V)

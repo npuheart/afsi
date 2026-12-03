@@ -117,18 +117,22 @@ cd afsic/demo/sphere_eq44
 NP=48 ./launch.sh full_T10
 ```
 
+### Revision figures (2026-12-03)
+
+`make_figures.py annulus disk` draws the revised annulus field (Pa units, sampling line) and disk figure (one colour per solver, dashed gamma=0, solid gamma=1). `aortic_setup.py <semilunar_valve/data/mesh_paper> <out.png>` draws the Section 4.7 setup figure from the paper mesh.
+
 ## Status of the reruns (2026-12-03, epyc-9654 and xeon-8383, clean conda env)
 
 | Paper | Tables | Figures (`paper_figures/make_figures.py`) |
 |---|---|---|
 | 4.1 annulus | all values of the refinement, time-step and spreading/grad-div tables reproduced (IPCS N=16: 9.4234e-3 printed 9.423e-3, paper 9.424e-3) | convergence, dt and field figures match |
 | 4.2 disk | final area change 4.627/3.521/4.155/3.463 % vs 4.629/3.520/4.157/3.462 %; final mean positions within 0.001 | area/trajectory figure matches |
-| 4.3 Turek–Hron | grid252 complete: 10 s histories agree with the archived metrics.csv to ~1e-4 relative; through the archived analysis every grid252 table entry is identical except J_min 0.87954 vs 0.879534 and the round-off power residual (4.1e-11 vs 1.4e-11). grid504 in progress | `compare_with_paper.sh` (archived analysis; reproduces the paper tex exactly on the original data) |
-| 4.4 Cook | all three rows reproduced to every printed digit (d_y, area change, clamp slip, J range) | history and geometry figures match |
+| 4.3 Turek–Hron | grid252 and grid504 complete. Through the archived analysis every table entry is identical except grid252 J_min 0.87954 vs 0.879534, grid504 drift 1.70465 vs 1.70498 % (both print as 1.705) and the round-off power residuals (4.1e-11 / 3.8e-11 vs 1.4e-11 / 9.1e-12) | `compare_with_paper.sh`; histories.pdf and vorticity.pdf identical to the paper at 100 dpi |
+| 4.4 Cook | all three Chorin rows reproduced to every printed digit. IPCS rows added for the revision (`SOLVER=ipcs`, same BETA_MULT/DT_FACTOR): d_y 0.783969 / 0.787437 / 0.783971 cm, area 0.3267 / 0.3287 / 0.3267 %, clamp slip 0.03381 / 0.03450 / 0.03381 cm | history figure overlays IPCS (dashed) when `<runs>/cook_ipcs` exists; geometry figure matches |
 | 4.5 2D valve | dual (serial LU): max abs u 9.219 vs 9.221 (8 ranks: 9.203), largest area change in steps 6500-48000 0.021-0.022 vs 0.021 %, J [0.931,1.072] vs [0.940,1.074]; dof-to-dof: same blow-up path, non-finite at t=0.196 vs 0.203 s (serial and 8 ranks agree) | history and snapshot figures match |
-| 4.6 LV | the section reports no results yet | rerun of the full cycle in progress |
+| 4.6 LV | full cycle complete on xeon-8383 (56 ranks, 12.0 h): EDV 159.85 mL at 0.406 s, ESV 66.48 mL at 0.655 s, EF 58.4 %, peak p_endo 14.48 kPa, wall volume change min -0.571 %, J in [0.791, 1.172], power pairing error < 1e-15 W. The results subsection of the revision is written from this run | `paper_figures/lv_full_cycle.py <dir with monitor.csv, config.json, mean_arrays.npz, solid_*.npz> <out>` (history and longitudinal-section figures) |
 | 4.7 aortic valve | not rerun (paper method unstable at dt=1e-4, see REVISION notes) | — |
-| App. C sphere | complete: monitor.csv agrees with the original run to 1e-6; table rows (t = 2.001, 5, 10), peak at t = 5.077, final mean position (0.3204, 0.7162, 0.5001) and max 0.8953 reproduced; peak 0.1410 vs 0.1411 % (reference-volume convention) | volume/Jacobian and transport figures match; 3D renderings not redrawn |
+| App. C sphere | complete: monitor.csv agrees with the original run to 1e-6; table rows (t = 2.001, 5, 10), peak at t = 5.077 and the old mean-position values reproduced; peak 0.1410 vs 0.1411 % (reference-volume convention). The revision tracks the centre node and surface nodes instead of the mean position | volume/Jacobian figure matches; `make_figures.py sphere_points` draws the new material-point figure from `sphere/solid_force.h5`; 3D renderings not redrawn |
 
 The 2D valve table was produced by a code copy that no longer exists. Serial and 8-rank LU runs give the same
 numbers to about 0.2 %, so the process count does not explain the remaining differences. The paper's area change
