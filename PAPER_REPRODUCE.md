@@ -117,10 +117,18 @@ cd afsic/demo/sphere_eq44
 NP=48 ./launch.sh full_T10
 ```
 
-## Status of the reruns
+## Status of the reruns (2026-12-03, epyc-9654 and xeon-8383, clean conda env)
 
-| Example | Runs on this branch | Compared with the paper |
+| Paper | Tables | Figures (`paper_figures/make_figures.py`) |
 |---|---|---|
-| 4.1–4.7, App. C | see `paper_runs/results/` and each demo's output | in progress |
+| 4.1 annulus | all values of the refinement, time-step and spreading/grad-div tables reproduced (IPCS N=16: 9.4234e-3 printed 9.423e-3, paper 9.424e-3) | convergence, dt and field figures match |
+| 4.2 disk | final area change 4.627/3.521/4.155/3.463 % vs 4.629/3.520/4.157/3.462 %; final mean positions within 0.001 | area/trajectory figure matches |
+| 4.3 Turek–Hron | early steps agree with the archived metrics.csv to 7–8 digits; full runs in progress | `analysis/analyze.py` after the runs |
+| 4.4 Cook | all three rows reproduced to every printed digit (d_y, area change, clamp slip, J range) | history and geometry figures match |
+| 4.5 2D valve | dual: max abs u 9.203 vs 9.221, J [0.931,1.072] vs [0.940,1.074], area 0.015 vs 0.021 %; dof-to-dof: non-finite at t=0.196 vs 0.203 s | history and snapshot figures match |
+| 4.6 LV | the section reports no results yet | rerun of the full cycle in progress |
+| 4.7 aortic valve | not rerun (paper method unstable at dt=1e-4, see REVISION notes) | — |
+| App. C sphere | monitor.csv agrees with the original run to 1e-6 (J extrema, volume) so far | volume/Jacobian figure; 3D renderings not redrawn |
 
-This table is updated as each rerun finishes.
+The 2D valve table was produced by a code copy that no longer exists; the remaining differences in that
+table are under investigation (serial reruns).

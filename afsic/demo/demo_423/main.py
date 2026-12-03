@@ -387,6 +387,11 @@ if MPI.COMM_WORLD.rank == 0:
     print(f"e_v_H1 = {e_v_H1:.6e}")
     print(f"e_p_L2 = {e_p_L2:.6e}")
     print(f"e_p_L2_quad = {e_p_L2_quad:.6e}")
+    if os.environ.get("FIELD_NPZ"):
+        # nodal pressure, analytic pressure and their difference (paper error map; serial runs)
+        np.savez_compressed(os.environ["FIELD_NPZ"], x=Q.tabulate_dof_coordinates()[:, :2],
+                            p=p_shift.x.array, p_exact=p_exact_shift.x.array,
+                            err=p_shift.x.array - p_exact_shift.x.array)
     print(f"max|v| = {np.max(np.abs(ns_solver.u_.x.array)):.6e}")
     print(f"p range (zero mean): {p_shift.x.array.min():.6e}, "
           f"{p_shift.x.array.max():.6e}")

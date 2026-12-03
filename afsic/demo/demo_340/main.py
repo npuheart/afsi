@@ -298,6 +298,14 @@ class DomainCollisionChecker:
             return disp.eval(x0, first_cell)[:2]
 
 dcc = DomainCollisionChecker(structure)
+# Structural diagnostics of the paper valve table: area A(t) = int det(grad X) dX, and the Jacobian
+# sampled at reference vertices, edge midpoints and cell centres (triangles).
+_Jexpr = dolfinx.fem.Expression(det(grad(solid_coords)),
+                                np.array([[0, 0], [1, 0], [0, 1], [.5, 0], [.5, .5], [0, .5], [1/3, 1/3]],
+                                         dtype=np.float64))
+_cells_s = np.arange(structure.topology.index_map(structure.topology.dim).size_local, dtype=np.int32)
+_form_area = form(det(grad(solid_coords)) * ufl.dx(domain=structure))
+_area0 = structure.comm.allreduce(assemble_scalar(_form_area), op=MPI.SUM)
 log.set_log_level(log.LogLevel.INFO)
 for step in range(config['num_steps']):
     current_time = step * config['dt']
@@ -337,15 +345,21 @@ for step in range(config['num_steps']):
     comm = MPI.COMM_WORLD
     comm.Reduce(us, global_sum, op=MPI.MAX, root=0)
 
-    # 每步能量与叶尖位移（HISTORY 指定 csv 路径）：t, KE, W, KE+W, x_tip, y_tip, u_max
+    # 每步能量与叶尖位移（HISTORY 指定 csv 路径）：t, KE, W, KE+W, x_tip, y_tip, u_max (rank-local, signed),
+    # max|u_{i,c}| (global), J_min, J_max (sampled), area change (%)
     if os.environ.get("HISTORY"):
         _W = mesh.comm.allreduce(assemble_scalar(form_W), op=MPI.SUM)
+        _uabs = mesh.comm.allreduce(float(np.max(np.abs(ns_solver.u_.x.array))), op=MPI.MAX)
+        _Jv = _Jexpr.eval(structure, _cells_s)
+        _Jmin = structure.comm.allreduce(float(np.min(_Jv)) if _Jv.size else np.inf, op=MPI.MIN)
+        _Jmax = structure.comm.allreduce(float(np.max(_Jv)) if _Jv.size else -np.inf, op=MPI.MAX)
+        _area = structure.comm.allreduce(assemble_scalar(_form_area), op=MPI.SUM)
         if comm.rank == 0:
             _KE = 0.5 * config["rho"] * u_L2
             with open(os.environ["HISTORY"], "a") as _fh:
                 _fh.write(f"{current_time + config['dt']:.8f},{_KE:.10e},{_W:.10e},{_KE + _W:.10e},"
                           f"{global_sum[0][0] - (2.0-0.0106):.10e},{global_sum[0][1] - (0.91+1e-4):.10e},"
-                          f"{u_max:.6e}\n")
+                          f"{u_max:.6e},{_uabs:.6e},{_Jmin:.6e},{_Jmax:.6e},{100 * (_area / _area0 - 1):.6e}\n")
     # 每步探针轨迹（供后处理对比文献/历史数据；PROBE_TRACE 指定 csv 路径）
     if comm.rank == 0 and os.environ.get("PROBE_TRACE"):
         with open(os.environ["PROBE_TRACE"], "a") as _fh:

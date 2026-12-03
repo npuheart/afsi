@@ -295,7 +295,7 @@ if WRITE_XDMF:
 
 csv_path = os.path.join(outdir, f"metrics_{tag}.csv")
 with open(csv_path, "w") as fh:
-    fh.write("step,t,corner_dY,max_disp,clamp_max_disp,J_min,J_max,uL2,traction\n")
+    fh.write("step,t,corner_dY,max_disp,clamp_max_disp,J_min,J_max,uL2,traction,area_change_pct\n")
 
 log.set_log_level(log.LogLevel.WARNING)
 
@@ -305,9 +305,10 @@ def metrics(step, t):
     J_func.interpolate(J_interp)
     jv = J_func.x.array
     uL2 = assemble_scalar(form(dot(ns_solver.u_, ns_solver.u_) * dx_fluid)) ** 0.5
+    area = assemble_scalar(form(det(grad(solid_coords)) * Measure("dx", domain=structure)))
     row = (step, t, solid_coords.x.array[probe_y] - ref[probe_y],
            mag.max(), mag[clamp_idx].max(),
-           jv.min(), jv.max(), uL2, float(traction.value))
+           jv.min(), jv.max(), uL2, float(traction.value), 100.0 * (area / 14.4 - 1.0))
     with open(csv_path, "a") as fh:
         fh.write(",".join((str(row[0]),) + tuple(f"{v:.10g}" for v in row[1:]))
                  + "\n")

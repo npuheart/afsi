@@ -42,6 +42,12 @@ annulus() {
         > "$RES/annulus_dt_${S}_${DT}.txt" 2>&1
     done
   done
+  # 1b' N=128 IPCS nodal pressure field and profile (paper Fig. annulus field)
+  N=128 python generate_mesh.py > /dev/null
+  log "annulus field N=128 ipcs"
+  N=128 STEPS=100 DT=1e-4 SOLVER=ipcs IB_DIRECT_LOAD=1 GRAD_DIV=0 FIELD_NPZ="$RES/annulus_field_N128_ipcs.npz" \
+    python main.py > "$RES/annulus_field_N128_ipcs.txt" 2>&1
+  N=64 python generate_mesh.py > /dev/null
   # 1c 铺展方式与 grad-div：N=64，IPCS
   for D in 1 0; do
     for G in 0 0.1 1 10; do
@@ -82,7 +88,8 @@ valve() {
     local tag="valve_${1}_direct${2}_g${3}_f${4}"
     log "valve $tag"
     rm -f "$RES/$tag.csv"
-    MOMENTUM_LU=$(lu $3) OUTPUT_PATH="$RES/$tag" HISTORY="$RES/$tag.csv" SOLVER=$1 IB_DIRECT_LOAD=$2 \
+    # the paper valve table uses a direct LU momentum solve (Appendix, numerical diagnostics)
+    MOMENTUM_LU=${VALVE_LU:-1} OUTPUT_PATH="$RES/$tag" HISTORY="$RES/$tag.csv" SOLVER=$1 IB_DIRECT_LOAD=$2 \
       GRAD_DIV=$3 FIBER_ANGLE=$4 $MPI python main.py > "$RES/$tag.log" 2>&1 || log "  FAILED $tag (see log)"
   }
   # 对偶 vs dof-to-dof（IPCS），以及 Chorin 基线
