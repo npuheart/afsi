@@ -260,6 +260,31 @@ def sphere(runs, out):
     plt.close(fig)
     del v0
 
+    # mean material trajectory: vertices of the saved P1 positions weighted by a quarter of the
+    # reference volume of each tetrahedron (mean_position.csv, written from solid_force.h5)
+    m = np.genfromtxt(f"{R}/mean_position.csv", delimiter=",", names=True)
+    fig, ax = plt.subplots(1, 2, figsize=(11, 3.9))
+    ax[0].plot(m["x1"], m["x2"], color="teal")
+    for tt in (0.0, 2.001, 5.001, 10.0):
+        i = int(np.argmin(np.abs(m["t"] - tt)))
+        ax[0].plot(m["x1"][i], m["x2"][i], "o", color="tab:orange")
+        ax[0].annotate(f"t = {tt:g}", (m["x1"][i], m["x2"][i]), textcoords="offset points", xytext=(8, -12))
+    ax[0].set_xlim(0.15, 0.85)
+    ax[0].set_ylim(0.4, 1.0)
+    ax[0].set_title("(a) Mean material trajectory")
+    ax[0].set_xlabel(r"$\overline{x}_1$")
+    ax[0].set_ylabel(r"$\overline{x}_2$")
+    for k, c in zip(("x1", "x2", "x3"), ("tab:orange", "teal", "slategray")):
+        ax[1].plot(m["t"], m[k], color=c, label=r"$\overline{x}_%s$" % k[1])
+    ax[1].set_ylim(0.15, 1.0)
+    ax[1].set_title("(b) Position components")
+    ax[1].set_xlabel("Time")
+    ax[1].set_ylabel("Mean material position")
+    ax[1].legend(ncol=3, loc="lower center")
+    fig.tight_layout()
+    fig.savefig(f"{out}/sphere_transport.png", dpi=200)
+    plt.close(fig)
+
 
 def side_by_side(paper_dir, out, names):
     """paper figure (left) | rerun figure (right), for visual comparison."""
