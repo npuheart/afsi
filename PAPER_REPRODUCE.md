@@ -125,10 +125,14 @@ NP=48 ./launch.sh full_T10
 | 4.2 disk | final area change 4.627/3.521/4.155/3.463 % vs 4.629/3.520/4.157/3.462 %; final mean positions within 0.001 | area/trajectory figure matches |
 | 4.3 Turek–Hron | grid252 complete: 10 s histories agree with the archived metrics.csv to ~1e-4 relative; through the archived analysis every grid252 table entry is identical except J_min 0.87954 vs 0.879534 and the round-off power residual (4.1e-11 vs 1.4e-11). grid504 in progress | `compare_with_paper.sh` (archived analysis; reproduces the paper tex exactly on the original data) |
 | 4.4 Cook | all three rows reproduced to every printed digit (d_y, area change, clamp slip, J range) | history and geometry figures match |
-| 4.5 2D valve | dual: max abs u 9.203 vs 9.221, J [0.931,1.072] vs [0.940,1.074], area 0.015 vs 0.021 %; dof-to-dof: non-finite at t=0.196 vs 0.203 s | history and snapshot figures match |
+| 4.5 2D valve | dual (serial LU): max abs u 9.219 vs 9.221 (8 ranks: 9.203), largest area change in steps 6500-48000 0.021-0.022 vs 0.021 %, J [0.931,1.072] vs [0.940,1.074]; dof-to-dof: same blow-up path, non-finite at t=0.196 vs 0.203 s (serial and 8 ranks agree) | history and snapshot figures match |
 | 4.6 LV | the section reports no results yet | rerun of the full cycle in progress |
 | 4.7 aortic valve | not rerun (paper method unstable at dt=1e-4, see REVISION notes) | — |
 | App. C sphere | complete: monitor.csv agrees with the original run to 1e-6; table rows (t = 2.001, 5, 10), peak at t = 5.077, final mean position (0.3204, 0.7162, 0.5001) and max 0.8953 reproduced; peak 0.1410 vs 0.1411 % (reference-volume convention) | volume/Jacobian and transport figures match; 3D renderings not redrawn |
 
-The 2D valve table was produced by a code copy that no longer exists; the remaining differences in that
-table are under investigation (serial reruns).
+The 2D valve table was produced by a code copy that no longer exists. Serial and 8-rank LU runs give the same
+numbers to about 0.2 %, so the process count does not explain the remaining differences. The paper's area change
+is the largest |area change| in the sampling window (not the final value). The dof-to-dof run passes the paper's
+J range [0.604, 4.685] and area change 3.3 % at t = 0.192 s, i.e. it follows the same blow-up about 0.007 s earlier.
+The J minimum (0.931 vs 0.940) is the one entry we could not trace; the deleted code may have sampled J differently.
+`valve_metrics.py` in `paper_runs/` computes the table from the CSV.
