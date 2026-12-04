@@ -10,7 +10,7 @@
 #   stage 3  t = 0.25 -> 1.5 s   (restart from the step-2500 checkpoint, history every 50)
 # The restarts matter: main.py also writes a history row at the last step of each stage (499, 2499).
 #
-# Usage: bash make_paper_mesh.sh; NP=16 bash run_r3_weighted.sh [out_dir]
+# Usage: NP=16 bash run_r3_weighted.sh [out_dir]   (mesh: mesh_r3/, the draft run's own mesh files)
 #   16 MPI ranks: about 7 h on a Threadripper PRO 9965WX, 10.5 h on an EPYC 9654.
 #   STAGES="2 3" continues an interrupted run from the stage given (same NP and out_dir).
 set -euo pipefail
@@ -19,7 +19,7 @@ np=${NP:-16}
 out=${1:-data/r3_weighted_1p5s}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 AFSI_OFFLINE=1
 export DT=0.0001 FIXED_BRINKMAN_WALL=1 IB_DIRECT_LOAD=1 FE_WEIGHTED_TRANSFER=1 SKEW_CONVECTION=1 CONVECTION_SCALE=1 INCREMENTAL_PRESSURE=1 COUPLING_MIDPOINT=1
-export MESH_DIR=${MESH_DIR:-$PWD/data/mesh_paper} NX=16 NY=16 NZ=64 H=0.25 NATIVE_Q2_SNAPSHOTS=1
+export MESH_DIR=${MESH_DIR:-$PWD/mesh_r3} NX=16 NY=16 NZ=64 H=0.25 NATIVE_Q2_SNAPSHOTS=1
 export OUTPUT_EVERY=250 CHECKPOINT_EVERY=50
 mkdir -p "$out"; out=$(cd "$out" && pwd)
 

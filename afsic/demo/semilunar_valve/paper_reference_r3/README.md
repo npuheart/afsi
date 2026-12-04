@@ -10,6 +10,6 @@ Recorded from the run that produced Section 4.7 of the submitted draft (euclid-3
 | `summary.json` | draft summary (verbatim) |
 | `leaflet_fingerprints.json` | sha256 and norms of the leaflet displacement at 0.05, 0.25, 0.5, 0.75, 1.0, 1.5 s, nodes in lexicographic order of their reference coordinates; regenerate with `compare_r3_with_paper.py --write-fingerprints selected_leaflets.npz` |
 | `source_sha256.txt` | sha256 of `main.py`, `fe_transfer.py` and `ChorinSolver.py` as run |
-| `mesh_meta.json` | `meta.json` of the mesh used (same parameters as `make_paper_mesh.sh`) |
+| `mesh_meta.json` | `meta.json` of the mesh used; the mesh itself is `../mesh_r3/` |
 
 The full displacement fields (`selected_leaflets.npz`, 13.7 MB) are not stored here.

@@ -64,3 +64,5 @@ afsic/demo/demo_402/plot/smoke_chorin/history.csv
 *.csv
 *.npz
 afsic/demo/ib2d/demo_4*/ib2d_run
+# semilunar_valve: the draft r3 run mesh is committed on purpose
+!afsic/demo/semilunar_valve/mesh_r3/*

@@ -115,9 +115,14 @@ run exactly and checks it against the draft:
 
 ```bash
 cd afsic/demo/semilunar_valve
-bash make_paper_mesh.sh                          # same mesh as the draft run (tet counts checked)
+(cd mesh_r3 && sha256sum -c SHA256SUMS)          # the draft run's mesh, committed (50 MB)
 NP=16 bash run_r3_weighted.sh                    # -> data/r3_weighted_1p5s/, about 7 h (9965WX) to 10.5 h (EPYC 9654)
 ```
+
+`mesh_r3/` holds the mesh files the draft run read, byte for byte (`meta.json`, `valve.{xdmf,h5}`,
+`wall.{xdmf,h5}`, `valve_part.npy`; wall 3,015,468 tets, valve 353,568 tets). `make_paper_mesh.sh` uses the
+same parameters, but a regenerated mesh is not guaranteed to be node-for-node identical, and the checker
+compares the full leaflet fields node by node, so the reproduction uses the committed mesh.
 
 The script follows the draft run's schedule, not a single continuous run: a 4-step zero-load check, then
 0 -> 0.05 s (history every 25 steps), a restart to 0.25 s and a restart to 1.5 s (history every 50 steps).

@@ -1,6 +1,6 @@
 """Compare an r3 aortic-valve run with the numbers recorded for the submitted draft (Section 4.7).
 
-    python compare_r3_with_paper.py RUN_OUTPUT [--mesh data/mesh_paper] [--until T]
+    python compare_r3_with_paper.py RUN_OUTPUT [--mesh mesh_r3] [--until T]
 
 RUN_OUTPUT holds snapshot_*.npz and history.csv (OUTPUT_PATH of main.py). The leaflet metrics are the
 ones of the draft's prepare_paper.py: central clearance, volume ratio, min J, central median and maximum
@@ -42,7 +42,7 @@ def stats(fp):
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument('run', type=Path, nargs='?')
-ap.add_argument('--mesh', type=Path, default=HERE / 'data' / 'mesh_paper')
+ap.add_argument('--mesh', type=Path, default=HERE / 'mesh_r3')
 ap.add_argument('--until', type=float, default=np.inf)
 ap.add_argument('--rtol', type=float, default=1e-6, help='largest relative difference accepted (default 1e-6)')
 ap.add_argument('--write-fingerprints', type=Path, metavar='SELECTED_LEAFLETS_NPZ')
