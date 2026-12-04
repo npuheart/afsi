@@ -1,0 +1,41 @@
+{
+  "valve_shift": {
+    "shift": 0.1,
+    "leaflet_angles_deg": [
+      -120.75,
+      120.2,
+      0.03
+    ],
+    "attachment_line_min": -0.058461127141323795,
+    "attachment_line_median": -0.004220275531290854,
+    "attachment_line_max": 0.004522874355344595,
+    "attachment_line_inside_lumen_beyond_0p02": 0.026143790849673203,
+    "extension_in_wall_fraction": 0.9947712418300654,
+    "extension_outside_wall_fraction": 0.0,
+    "wall_max_move": 0.0999999957860869
+  },
+  "EXT": 0.125,
+  "WALL_T": 0.2,
+  "H": 0.125,
+  "H_SOLID": 0.03125,
+  "wall_layers": 6,
+  "valve_refine": 1,
+  "r_inlet": 1.1498196226579327,
+  "wall_nodes": 587118,
+  "wall_tets": 3015468,
+  "valve_nodes": 75415,
+  "valve_tets": 353568,
+  "wall_quality": {
+    "flipped": 0,
+    "min_volume": 1.099528251570174e-06,
+    "volume": 27.943842789293086,
+    "thickness_min": 0.11202776485612205,
+    "thickness_p01": 0.17518065688031634,
+    "thickness_median": 0.19997651916091252
+  },
+  "valve_quality": {
+    "attachment_edges": 456,
+    "min_volume": 1.1775141710008712e-07,
+    "volume": 0.1650608882068841
+  }
+}

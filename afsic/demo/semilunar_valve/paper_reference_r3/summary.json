@@ -1,0 +1,19 @@
+{
+  "final_step": 15000,
+  "dt_s": 0.0001,
+  "nprocs": 16,
+  "final_time_s": 1.5,
+  "recorded_min_J": 0.3489304,
+  "final_history_min_J": 0.5717764,
+  "min_snapshot_volume_ratio": 0.9935349001213379,
+  "max_snapshot_volume_ratio": 1.0229045288842118,
+  "max_saved_clearance_mm": 12.289654795640807,
+  "final": {
+    "time_s": 1.5,
+    "central_clearance_mm": 2.648698270400068,
+    "volume_ratio": 1.009369777569735,
+    "snapshot_min_J": 0.5717763828861824,
+    "central_median_displacement_mm": 0.7444637523754141,
+    "max_displacement_mm": 2.155763948358395
+  }
+}

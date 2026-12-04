@@ -1,0 +1,3 @@
+200d988795db108a1040ec8495b53018fd3bff2cc71959adbfc5b17dc609acfa  afsic/demo/semilunar_valve/main.py
+f86a0b70af0288cfbcf13a9c25fe097b0a34928479759cc396b42fa7f226df68  afsic/demo/semilunar_valve/fe_transfer.py
+425ab9a745439a3170a131e4a6d2956f8f2c8165b4a09485b20561199f659a1b  afsic/src/afsic/euler/ChorinSolver.py

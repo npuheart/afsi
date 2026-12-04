@@ -13,7 +13,7 @@ branch:
 ```bash
 conda activate afsi-dolfinx                  # any env with fenics-dolfinx=0.10, cmake, a C++ compiler, nanobind, scikit-build-core
 python -m pip install --no-build-isolation -v ./afsic
-python -m pip install meshio h5py            # only needed to regenerate the aortic-valve meshes
+python -m pip install meshio h5py            # needed for the aortic-valve meshes and their checker
 export AFSI_OFFLINE=1                        # no swanlab / network calls
 python -c "import afsic; print(afsic.__file__)"   # must point into this checkout
 ```
@@ -104,9 +104,45 @@ NP=32 bash run_paper_method.sh                   # method of Section 3: dual spr
 
 `run_paper_method.sh` uses only the method of Section 3: unweighted interpolation with dual
 spreading, Algorithm 1 (non-incremental Chorin, explicit convection, gamma = 0), explicit structural
-update, and a vessel wall held by the penalty attachment term. `run_r3_weighted.sh` reproduces the
-earlier experimental variant (FE-weighted transfer, skew convection, midpoint coupling, Brinkman wall)
-and is kept only for comparison.
+update, and a vessel wall held by the penalty attachment term.
+
+#### The draft's Section 4.7 run (variant r3)
+
+The numbers and leaflet figures currently in Section 4.7 of the submitted draft come from the experimental
+variant r3, not from the Section 3 method: FE-weighted transfer, incremental pressure, skew-symmetric
+convection, midpoint coupling and a fixed Brinkman wall, on 16 MPI ranks. `run_r3_weighted.sh` repeats that
+run exactly and checks it against the draft:
+
+```bash
+cd afsic/demo/semilunar_valve
+bash make_paper_mesh.sh                          # same mesh as the draft run (tet counts checked)
+NP=16 bash run_r3_weighted.sh                    # -> data/r3_weighted_1p5s/, about 7 h (9965WX) to 10.5 h (EPYC 9654)
+```
+
+The script follows the draft run's schedule, not a single continuous run: a 4-step zero-load check, then
+0 -> 0.05 s (history every 25 steps), a restart to 0.25 s and a restart to 1.5 s (history every 50 steps).
+`main.py` also writes a history row at the last step of each stage, so only this schedule produces every row
+of the draft's history. An interrupted run continues with `STAGES="3" NP=16 bash run_r3_weighted.sh` (same
+`NP` and output directory).
+
+At the end it runs `compare_r3_with_paper.py`, which recomputes the draft's leaflet metrics (central
+clearance, volume ratio, min J, central median and maximum displacement; same definitions as the draft's
+`prepare_paper.py`) and compares them, the history and the full leaflet displacement fields at 0.05, 0.25,
+0.5, 0.75, 1.0 and 1.5 s with `paper_reference_r3/`. It needs numpy, scipy and h5py, and can be run on a
+run in progress: `python compare_r3_with_paper.py data/r3_weighted_1p5s/run --until 0.5`.
+
+What "reproduced" means here: the 16-rank solve is not bitwise deterministic. Rerunning the draft's own code
+on the same machine, environment and rank count gives leaflet metrics that differ from the draft by about
+1e-10 (relative) and full displacement fields by about 1e-12. The checker therefore passes when every
+compared quantity agrees within 1e-6 relative (`--rtol`), well below the printed precision, and reports
+separately whether the result is bit-identical. Applied to the draft run's own output it passes with all
+history rows and all six leaflet fields bit-identical.
+
+The code on this branch differs from the draft run's source (`paper_reference_r3/source_sha256.txt`) only by
+options that are off in r3 (grad-div, drag, `NO_CONVECTION`, `CHORIN_VISC_CN`, `MOMENTUM_LU`), the
+`ALLOW_PARALLEL_DUAL` guard, the offline switch for swanlab, and moving the linear-solver failure checks into
+`ChorinSolver._check` (enabled by `check_convergence=True`); the C++ extension sources are unchanged.
+`fe_transfer.py` is identical.
 
 ### Appendix C — sphere
 
@@ -131,7 +167,7 @@ NP=48 ./launch.sh full_T10
 | 4.4 Cook | all three Chorin rows reproduced to every printed digit. IPCS rows added for the revision (`SOLVER=ipcs`, same BETA_MULT/DT_FACTOR): d_y 0.783969 / 0.787437 / 0.783971 cm, area 0.3267 / 0.3287 / 0.3267 %, clamp slip 0.03381 / 0.03450 / 0.03381 cm | history figure overlays IPCS (dashed) when `<runs>/cook_ipcs` exists; geometry figure matches |
 | 4.5 2D valve | dual (serial LU): max abs u 9.219 vs 9.221 (8 ranks: 9.203), largest area change in steps 6500-48000 0.021-0.022 vs 0.021 %, J [0.931,1.072] vs [0.940,1.074]; dof-to-dof: same blow-up path, non-finite at t=0.196 vs 0.203 s (serial and 8 ranks agree) | history and snapshot figures match |
 | 4.6 LV | full cycle complete on xeon-8383 (56 ranks, 12.0 h): EDV 159.85 mL at 0.406 s, ESV 66.48 mL at 0.655 s, EF 58.4 %, peak p_endo 14.48 kPa, wall volume change min -0.571 %, J in [0.791, 1.172], power pairing error < 1e-15 W. The results subsection of the revision is written from this run | `paper_figures/lv_full_cycle.py <dir with monitor.csv, config.json, mean_arrays.npz, solid_*.npz> <out>` (history and longitudinal-section figures) |
-| 4.7 aortic valve | not rerun (paper method unstable at dt=1e-4, see REVISION notes) | — |
+| 4.7 aortic valve | Section 3 method: not rerun (unstable at dt=1e-4, see REVISION notes). Draft run r3: rerun from t = 0 with the draft's own code on the draft's machine (Threadripper 9965WX, 16 ranks) agrees with the draft within 2e-10 relative so far (to 0.65 s, 2026-12-04); a second rerun on epyc-9654 and a run of this branch's `run_r3_weighted.sh` are in progress | leaflet figures not redrawn |
 | App. C sphere | complete: monitor.csv agrees with the original run to 1e-6; table rows (t = 2.001, 5, 10), peak at t = 5.077 and the old mean-position values reproduced; peak 0.1410 vs 0.1411 % (reference-volume convention). The revision tracks the centre node and surface nodes instead of the mean position | volume/Jacobian figure matches; `make_figures.py sphere_points` draws the new material-point figure from `sphere/solid_force.h5`; 3D renderings not redrawn |
 
 The 2D valve table was produced by a code copy that no longer exists. Serial and 8-rank LU runs give the same
