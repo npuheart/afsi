@@ -21,7 +21,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 AFSI_OFFLINE=1
 export DT=0.0001 FIXED_BRINKMAN_WALL=1 IB_DIRECT_LOAD=1 FE_WEIGHTED_TRANSFER=1 SKEW_CONVECTION=1 CONVECTION_SCALE=1 INCREMENTAL_PRESSURE=1 COUPLING_MIDPOINT=1
 export MESH_DIR=${MESH_DIR:-$PWD/data/mesh_paper} NX=16 NY=16 NZ=64 H=0.25 NATIVE_Q2_SNAPSHOTS=1
 export OUTPUT_EVERY=250 CHECKPOINT_EVERY=50
-mkdir -p "$out"
+mkdir -p "$out"; out=$(cd "$out" && pwd)
 
 run() {  # run <log> ; parameters come from the environment
   mpiexec -n "$np" python -u main.py >> "$1" 2>&1
@@ -31,7 +31,7 @@ for stage in ${STAGES:-0 1 2 3}; do
   case $stage in
     0) echo "zero-load check"
        RESUME=0 P_AMPLITUDE_MMHG=0 T_END=0.0004 STEPS=4 OUTPUT_EVERY=4 CHECKPOINT_EVERY=4 HISTORY_EVERY=1 \
-         OUTPUT_PATH="$PWD/$out/zero_load" run "$out/zero_load.log"
+         OUTPUT_PATH="$out/zero_load" run "$out/zero_load.log"
        python - "$out/zero_load/snapshot_000004.npz" <<'EOF'
 import sys, numpy as np
 s = np.load(sys.argv[1]); d = float(np.linalg.norm(s['valve_d'], axis=1).max()); u = float(np.abs(s['u_q2']).max())
@@ -40,13 +40,13 @@ print(f"zero-load check passed: max|d| = {d:.3g} cm, max|u| = {u:.3g} cm/s")
 EOF
        ;;
     1) echo "stage 1: 0 -> 0.05 s"
-       RESUME=0 P_AMPLITUDE_MMHG=2 T_END=0.05 STEPS=500 HISTORY_EVERY=25 OUTPUT_PATH="$PWD/$out/run" run "$out/run.log"
+       RESUME=0 P_AMPLITUDE_MMHG=2 T_END=0.05 STEPS=500 HISTORY_EVERY=25 OUTPUT_PATH="$out/run" run "$out/run.log"
        cp "$out/run/checkpoint.npz" "$out/checkpoint_step500.npz" ;;
     2) echo "stage 2: 0.05 -> 0.25 s"
-       RESUME=1 P_AMPLITUDE_MMHG=2 T_END=0.25 STEPS=2500 HISTORY_EVERY=50 OUTPUT_PATH="$PWD/$out/run" run "$out/run.log"
+       RESUME=1 P_AMPLITUDE_MMHG=2 T_END=0.25 STEPS=2500 HISTORY_EVERY=50 OUTPUT_PATH="$out/run" run "$out/run.log"
        cp "$out/run/checkpoint.npz" "$out/checkpoint_step2500.npz" ;;
     3) echo "stage 3: 0.25 -> 1.5 s"
-       RESUME=1 P_AMPLITUDE_MMHG=2 T_END=1.5 STEPS=15000 HISTORY_EVERY=50 OUTPUT_PATH="$PWD/$out/run" run "$out/run.log" ;;
+       RESUME=1 P_AMPLITUDE_MMHG=2 T_END=1.5 STEPS=15000 HISTORY_EVERY=50 OUTPUT_PATH="$out/run" run "$out/run.log" ;;
     *) echo "unknown stage $stage" >&2; exit 2 ;;
   esac
 done
